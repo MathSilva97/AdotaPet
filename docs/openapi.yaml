@@ -1,0 +1,861 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AdotaPet",
+    "version": "1.0.0",
+    "description": "API local do AdotaPet; autenticação por cookie de sessão. Dados demonstrativos."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5000/api"
+    }
+  ],
+  "security": [
+    {
+      "sessao": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessao": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "POST /auth/login",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                },
+                "required": [
+                  "email",
+                  "senha"
+                ]
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "POST /auth/logout",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        }
+      }
+    },
+    "/animais": {
+      "post": {
+        "summary": "POST /animais",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "especie": {
+                    "type": "string"
+                  },
+                  "sexo": {
+                    "type": "string"
+                  },
+                  "porte": {
+                    "type": "string"
+                  },
+                  "idade": {
+                    "type": "string"
+                  },
+                  "resgate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "situacao": {
+                    "type": "string",
+                    "enum": [
+                      "tratamento",
+                      "disponivel"
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "especie",
+                  "sexo",
+                  "porte",
+                  "resgate",
+                  "situacao"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /animais",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/animais/{id}": {
+      "patch": {
+        "summary": "PATCH /animais/{id}",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "especie": {
+                    "type": "string"
+                  },
+                  "sexo": {
+                    "type": "string"
+                  },
+                  "porte": {
+                    "type": "string"
+                  },
+                  "idade": {
+                    "type": "string"
+                  },
+                  "resgate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "situacao": {
+                    "type": "string",
+                    "enum": [
+                      "tratamento",
+                      "disponivel",
+                      "adotado"
+                    ]
+                  },
+                  "observacoes": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "especie",
+                  "sexo",
+                  "porte",
+                  "resgate",
+                  "situacao"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contatos": {
+      "post": {
+        "summary": "POST /contatos",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "telefone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "telefone"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /contatos",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        }
+      }
+    },
+    "/adocoes": {
+      "post": {
+        "summary": "POST /adocoes",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "animal_id": {
+                    "type": "integer"
+                  },
+                  "contato_id": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "animal_id",
+                  "contato_id",
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /adocoes",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        }
+      }
+    },
+    "/adocoes/{id}/devolucao": {
+      "patch": {
+        "summary": "PATCH /adocoes/{id}/devolucao",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/produtos": {
+      "post": {
+        "summary": "POST /produtos",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "unidade": {
+                    "type": "string"
+                  },
+                  "minimo": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "unidade",
+                  "minimo"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /produtos",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        }
+      }
+    },
+    "/movimentos/entrada": {
+      "post": {
+        "summary": "POST /movimentos/entrada",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "produto_id": {
+                    "type": "integer"
+                  },
+                  "contato_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "Omitir ou enviar null para doação anônima; a interface também aceita string vazia."
+                  },
+                  "quantidade": {
+                    "type": "number"
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "produto_id",
+                  "quantidade",
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/movimentos/saida": {
+      "post": {
+        "summary": "POST /movimentos/saida",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "produto_id": {
+                    "type": "integer"
+                  },
+                  "quantidade": {
+                    "type": "number"
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "produto_id",
+                  "quantidade",
+                  "data"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/movimentos": {
+      "get": {
+        "summary": "GET /movimentos",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inicio",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/relatorios": {
+      "get": {
+        "summary": "GET /relatorios",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/usuarios": {
+      "post": {
+        "summary": "POST /usuarios",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "perfil": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "email",
+                  "senha",
+                  "perfil"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "GET /usuarios",
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Dados inválidos"
+          },
+          "401": {
+            "description": "Não autenticado"
+          },
+          "403": {
+            "description": "Acesso restrito"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "Conflito"
+          }
+        }
+      }
+    }
+  }
+}

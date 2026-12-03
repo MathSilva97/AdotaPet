@@ -1,0 +1,4 @@
+digraph G {rankdir=LR; node [shape=box,style="rounded,filled",fillcolor="#E8F1F7",fontname=Arial]; Navegador->API [label="HTTP / JSON"]; API->Servico [label="regras"]; Servico->Banco [label="SQL"]; Navegador [label="Frontend web
+HTML / CSS / JS"]; API [label="API REST
+Python / Flask"]; Servico [label="Validação e autorização"]; Banco [label="SQLite
+Banco relacional"]; }

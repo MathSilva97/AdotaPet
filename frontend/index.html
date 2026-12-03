@@ -1,0 +1,883 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AdotaPet</title>
+
+    <style>
+        body {
+            margin: 0;
+            font: 16px Arial, sans-serif;
+            background: #f1f5f2;
+            color: #20362b;
+        }
+
+        header {
+            background: #244d38;
+            color: white;
+            padding: 20px;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            background: white;
+        }
+
+        nav[hidden] {
+            display: none;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        form, article {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .campos {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 100%;
+        }
+
+        input, select, button {
+            font: inherit;
+            padding: 9px;
+            border: 1px solid #a5b6aa;
+            border-radius: 5px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #35634c;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #244d38;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #35634c;
+            outline-offset: 2px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        td, th {
+            padding: 12px 9px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #edf3ef;
+        }
+
+        tbody tr:hover {
+            background: #f7faf8;
+        }
+
+        .scroll {
+            overflow: auto;
+        }
+
+        .estoque-baixo {
+            color: #b42318;
+            font-weight: bold;
+        }
+
+        .estoque-normal {
+            color: #287548;
+            font-weight: bold;
+        }
+
+        .vazio {
+            color: #68766e;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #msg {
+            white-space: pre-wrap;
+            border-radius: 5px;
+        }
+
+        #msg:empty {
+            display: none;
+        }
+
+        #msg.sucesso {
+            color: #21663d;
+            background: #e5f3e9;
+            padding: 12px;
+        }
+
+        #msg.erro {
+            color: #9b3020;
+            background: #fbe9e7;
+            padding: 12px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 10px;
+            }
+
+            .campos {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            label, input, select {
+                width: 100%;
+            }
+
+            form button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <strong>AdotaPet</strong> · Associação Patas do Amanhã
+    </header>
+
+    <nav id="nav" hidden></nav>
+
+    <main>
+        <div id="msg" role="status"></div>
+        <section id="view"></section>
+    </main>
+
+    <script>
+        const view = document.querySelector('#view');
+        const nav = document.querySelector('#nav');
+        const msg = document.querySelector('#msg');
+
+        let perfil = '';
+        let screen = '';
+
+        // Data atual no horário local.
+        function dataAtual() {
+            const d = new Date();
+            const ano = d.getFullYear();
+            const mes = String(d.getMonth() + 1).padStart(2, '0');
+            const dia = String(d.getDate()).padStart(2, '0');
+
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        // Protege os textos exibidos no HTML.
+        const esc = x => String(x ?? '').replace(
+            /[&<>"']/g,
+            c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c])
+        );
+
+        // Nomes apresentados nos cabeçalhos das tabelas.
+        const titulos = {
+            nome: 'Nome',
+            especie: 'Espécie',
+            sexo: 'Sexo',
+            porte: 'Porte',
+            idade: 'Idade estimada',
+            situacao: 'Situação',
+            observacoes: 'Observações',
+            telefone: 'Telefone',
+            animal: 'Animal',
+            adotante: 'Adotante',
+            data: 'Data',
+            devolucao: 'Devolução',
+            produto: 'Produto',
+            quantidade: 'Quantidade',
+            unidade: 'Unidade',
+            doador: 'Doador',
+            saldo: 'Saldo atual',
+            minimo: 'Estoque mínimo',
+            alerta: 'Situação',
+            resgates: 'Resgates',
+            adocoes: 'Adoções',
+            acolhidos: 'Acolhidos',
+            disponiveis: 'Disponíveis',
+            total: 'Total recebido',
+            email: 'E-mail',
+            perfil: 'Perfil'
+        };
+
+        // Tradução dos valores utilizados pelo backend.
+        const traducoes = {
+            canino: 'Canino',
+            felino: 'Felino',
+            macho: 'Macho',
+            femea: 'Fêmea',
+            desconhecido: 'Desconhecido',
+            pequeno: 'Pequeno',
+            medio: 'Médio',
+            grande: 'Grande',
+            tratamento: 'Em tratamento',
+            disponivel: 'Disponível',
+            adotado: 'Adotado',
+            voluntario: 'Voluntário',
+            coordenador: 'Coordenador'
+        };
+
+        const botoes = {
+            'Acesso': 'Entrar',
+            'Novo animal': 'Cadastrar animal',
+            'Editar animal': 'Salvar alterações',
+            'Buscar': 'Buscar',
+            'Novo contato': 'Cadastrar contato',
+            'Registrar adoção': 'Registrar adoção',
+            'Devolução': 'Registrar devolução',
+            'Novo produto': 'Cadastrar produto',
+            'Registrar entrada': 'Registrar doação',
+            'Registrar saída': 'Registrar saída',
+            'Filtrar': 'Filtrar',
+            'Período': 'Gerar relatório',
+            'Novo usuário': 'Cadastrar usuário'
+        };
+
+        function mensagem(texto, tipo = 'sucesso') {
+            msg.textContent = texto;
+            msg.className = tipo;
+        }
+
+        function limparMensagem() {
+            msg.textContent = '';
+            msg.className = '';
+        }
+
+        // Comunicação com a API Flask.
+        async function api(path, method = 'GET', body) {
+            const resposta = await fetch('/api' + path, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: body ? JSON.stringify(body) : undefined
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw Error(dados.erro || 'Não foi possível concluir a operação.');
+            }
+
+            return dados;
+        }
+
+        function formatarData(valor) {
+            if (!valor) return '—';
+
+            const partes = String(valor).match(
+                /^(\d{4})-(\d{2})-(\d{2})/
+            );
+
+            if (!partes) return valor;
+
+            return `${partes[3]}/${partes[2]}/${partes[1]}`;
+        }
+
+        function formatarValor(chave, valor) {
+            if (chave === 'alerta') {
+                const baixo = valor === true ||
+                    valor === 1 ||
+                    valor === 'true' ||
+                    valor === '1';
+
+                return baixo
+                    ? '<span class="estoque-baixo">Estoque baixo</span>'
+                    : '<span class="estoque-normal">Estoque normal</span>';
+            }
+
+            if (chave === 'data' || chave === 'devolucao') {
+                return esc(formatarData(valor));
+            }
+
+            if (chave === 'doador' && !valor) {
+                return 'Anônimo';
+            }
+
+            const camposTraduzidos = [
+                'especie', 'sexo', 'porte', 'situacao', 'perfil'
+            ];
+
+            if (camposTraduzidos.includes(chave)) {
+                return esc(traducoes[valor] || valor);
+            }
+
+            return esc(valor ?? '—');
+        }
+
+        function field(k, label, type = 'text', v = '', opcoes) {
+            const campo = opcoes
+                ? `<select name="${k}">
+                    ${opcoes.map(([a, b]) => `
+                        <option value="${esc(a)}"
+                            ${String(a) === String(v) ? 'selected' : ''}>
+                            ${esc(b)}
+                        </option>
+                    `).join('')}
+                   </select>`
+                : `<input
+                    name="${k}"
+                    type="${type}"
+                    value="${esc(v)}"
+                    ${type === 'number' ? 'step="0.001"' : ''}
+                   >`;
+
+            return `<label>${esc(label)}${campo}</label>`;
+        }
+
+        const sel = (k, l, arr, v = '') =>
+            field(k, l, '', v, arr);
+
+        const opts = arr =>
+            arr.map(x => [x.id, x.nome]);
+
+        function form(title, fields, fn) {
+            const f = document.createElement('form');
+
+            f.innerHTML = `
+                <h3>${esc(title)}</h3>
+                <div class="campos">
+                    ${fields}
+                    <button type="submit">
+                        ${esc(botoes[title] || 'Salvar')}
+                    </button>
+                </div>
+            `;
+
+            f.onsubmit = async e => {
+                e.preventDefault();
+                limparMensagem();
+
+                const botao = f.querySelector('button');
+                botao.disabled = true;
+
+                try {
+                    await fn(Object.fromEntries(new FormData(f)));
+                } catch (erro) {
+                    mensagem(erro.message, 'erro');
+                } finally {
+                    botao.disabled = false;
+                }
+            };
+
+            view.append(f);
+            return f;
+        }
+
+        function list(title, arr, keys, action, textoAcao = 'Selecionar') {
+            const a = document.createElement('article');
+
+            const cabecalho = keys.map(k => {
+                const titulo = k === 'nome' &&
+                    (title === 'Saldo' ||
+                     title === 'Estoque baixo' ||
+                     title === 'Entradas')
+                    ? 'Produto'
+                    : titulos[k] || k;
+
+                return `<th>${esc(titulo)}</th>`;
+            }).join('');
+
+            const linhas = arr.length
+                ? arr.map((x, i) => `
+                    <tr>
+                        ${keys.map(k =>
+                            `<td>${formatarValor(k, x[k])}</td>`
+                        ).join('')}
+
+                        ${action
+                            ? `<td>
+                                <button type="button" data-i="${i}">
+                                    ${esc(textoAcao)}
+                                </button>
+                               </td>`
+                            : ''}
+                    </tr>
+                `).join('')
+                : `<tr>
+                    <td class="vazio"
+                        colspan="${keys.length + (action ? 1 : 0)}">
+                        ${title === 'Estoque baixo'
+                            ? 'Nenhum produto com estoque baixo.'
+                            : 'Nenhum registro encontrado.'}
+                    </td>
+                   </tr>`;
+
+            a.innerHTML = `
+                <h3>${esc(title)}</h3>
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                ${cabecalho}
+                                ${action ? '<th>Ação</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>${linhas}</tbody>
+                    </table>
+                </div>
+            `;
+
+            a.querySelectorAll('button').forEach(b => {
+                b.onclick = () => action(arr[Number(b.dataset.i)]);
+            });
+
+            view.append(a);
+        }
+
+        function login() {
+            perfil = '';
+            nav.hidden = true;
+            nav.innerHTML = '';
+            limparMensagem();
+
+            view.innerHTML = '<h2>Entrar</h2>';
+
+            form(
+                'Acesso',
+                field('email', 'E-mail', 'email') +
+                field('senha', 'Senha', 'password'),
+
+                async x => {
+                    const u = await api('/auth/login', 'POST', x);
+                    perfil = u.perfil;
+
+                    nav.hidden = false;
+                    nav.innerHTML = '';
+
+                    const menus = [
+                        'Menu',
+                        'Animais',
+                        'Contatos',
+                        'Adoções',
+                        'Doações',
+                        'Estoque',
+                        'Relatórios',
+                        ...(perfil === 'coordenador' ? ['Usuários'] : []),
+                        'Sair'
+                    ];
+
+                    for (const n of menus) {
+                        const b = document.createElement('button');
+                        b.textContent = n;
+
+                        b.onclick = async () => {
+                            try {
+                                if (n === 'Sair') {
+                                    await api('/auth/logout', 'POST', {});
+                                    login();
+                                } else {
+                                    await show(n);
+                                }
+                            } catch (erro) {
+                                mensagem(erro.message, 'erro');
+                            }
+                        };
+
+                        nav.append(b);
+                    }
+
+                    await show('Menu');
+                }
+            );
+        }
+
+        const save = (path, method = 'POST') => async x => {
+            await api(path, method, x);
+            await show(screen);
+
+            mensagem('Operação concluída com sucesso.');
+        };
+
+        const period = () =>
+            field('inicio', 'Data inicial', 'date') +
+            field('fim', 'Data final', 'date');
+
+        const query = x =>
+            new URLSearchParams(x).toString();
+
+        function removerListagens() {
+            view.querySelectorAll('article').forEach(a => a.remove());
+        }
+
+        // Cadastro e edição de animais.
+        function animalForm(a = {}) {
+            const existente = view.querySelector('#form-animal');
+
+            if (existente) {
+                existente.remove();
+            }
+
+            const f = form(
+                a.id ? 'Editar animal' : 'Novo animal',
+
+                field('nome', 'Nome', 'text', a.nome) +
+
+                sel('especie', 'Espécie', [
+                    ['canino', 'Canino'],
+                    ['felino', 'Felino']
+                ], a.especie) +
+
+                sel('sexo', 'Sexo', [
+                    ['macho', 'Macho'],
+                    ['femea', 'Fêmea'],
+                    ['desconhecido', 'Desconhecido']
+                ], a.sexo) +
+
+                sel('porte', 'Porte', [
+                    ['pequeno', 'Pequeno'],
+                    ['medio', 'Médio'],
+                    ['grande', 'Grande']
+                ], a.porte) +
+
+                field('idade', 'Idade estimada', 'text', a.idade) +
+
+                field('resgate', 'Data do resgate', 'date',
+                    a.resgate || dataAtual()) +
+
+                sel('situacao', 'Situação', [
+                    ['tratamento', 'Em tratamento'],
+                    ['disponivel', 'Disponível'],
+                    ...(a.situacao === 'adotado'
+                        ? [['adotado', 'Adotado']]
+                        : [])
+                ], a.situacao) +
+
+                field('observacoes', 'Observações', 'text', a.observacoes),
+
+                save(
+                    '/animais' + (a.id ? '/' + a.id : ''),
+                    a.id ? 'PATCH' : 'POST'
+                )
+            );
+
+            f.id = 'form-animal';
+
+            const primeiroFormulario = view.querySelector('form');
+
+            if (primeiroFormulario !== f) {
+                view.insertBefore(f, primeiroFormulario);
+            }
+
+            if (a.id) {
+                f.scrollIntoView({ block: 'start' });
+            }
+        }
+
+        // Carregamento das telas do sistema.
+        async function show(n) {
+            screen = n;
+            view.innerHTML = `<h2>${esc(n)}</h2>`;
+            limparMensagem();
+
+            try {
+
+                // Módulo de animais.
+                if (n === 'Animais') {
+                    animalForm();
+
+                    form(
+                        'Buscar',
+                        field('nome', 'Nome') +
+                        sel('situacao', 'Situação', [
+                            ['', 'Todas'],
+                            ['tratamento', 'Em tratamento'],
+                            ['disponivel', 'Disponível'],
+                            ['adotado', 'Adotado']
+                        ]),
+
+                        async x => {
+                            const animais = await api(
+                                '/animais?' + query(x)
+                            );
+
+                            removerListagens();
+
+                            list(
+                                'Animais',
+                                animais,
+                                ['nome', 'especie', 'situacao'],
+                                animalForm,
+                                'Editar'
+                            );
+                        }
+                    );
+
+                    list(
+                        'Animais',
+                        await api('/animais'),
+                        ['nome', 'especie', 'situacao'],
+                        animalForm,
+                        'Editar'
+                    );
+                }
+
+                // Cadastro de doadores e adotantes.
+                if (n === 'Contatos') {
+                    form(
+                        'Novo contato',
+                        field('nome', 'Nome') +
+                        field('telefone', 'Telefone', 'tel'),
+                        save('/contatos')
+                    );
+
+                    list(
+                        'Contatos cadastrados',
+                        await api('/contatos'),
+                        ['nome', 'telefone']
+                    );
+                }
+
+                // Registro e histórico de adoções.
+                if (n === 'Adoções') {
+                    if (perfil === 'coordenador') {
+                        form(
+                            'Registrar adoção',
+
+                            sel('animal_id', 'Animal',
+                                opts(await api(
+                                    '/animais?situacao=disponivel'
+                                ))) +
+
+                            sel('contato_id', 'Adotante',
+                                opts(await api('/contatos'))) +
+
+                            field('data', 'Data da adoção',
+                                'date', dataAtual()),
+
+                            save('/adocoes')
+                        );
+                    }
+
+                    list(
+                        'Histórico de adoções',
+                        await api('/adocoes'),
+                        ['animal', 'adotante', 'data', 'devolucao'],
+
+                        perfil === 'coordenador' ? a => {
+                            if (a.devolucao) {
+                                mensagem(
+                                    'Esta adoção já possui uma devolução registrada.',
+                                    'erro'
+                                );
+                                return;
+                            }
+
+                            const anterior = view.querySelector(
+                                '#form-devolucao'
+                            );
+
+                            if (anterior) anterior.remove();
+
+                            const f = form(
+                                'Devolução',
+                                field('data', 'Data da devolução',
+                                    'date', dataAtual()),
+
+                                save(
+                                    '/adocoes/' + a.id + '/devolucao',
+                                    'PATCH'
+                                )
+                            );
+
+                            f.id = 'form-devolucao';
+
+                            const titulo = f.querySelector('h3');
+                            titulo.textContent = 'Devolução: ' + a.animal;
+
+                            f.scrollIntoView({ block: 'start' });
+                        } : null,
+
+                        'Devolução'
+                    );
+                }
+
+                // Doações e movimentações de estoque.
+                if (n === 'Doações' || n === 'Estoque') {
+                    const ps = await api('/produtos');
+
+                    if (n === 'Estoque' && perfil === 'coordenador') {
+                        form(
+                            'Novo produto',
+
+                            field('nome', 'Nome do produto') +
+
+                            sel('unidade', 'Unidade', [
+                                ['kg', 'kg'],
+                                ['L', 'Litro'],
+                                ['un', 'Unidade']
+                            ]) +
+
+                            field('minimo', 'Estoque mínimo',
+                                'number', '0'),
+
+                            save('/produtos')
+                        );
+                    }
+
+                    form(
+                        n === 'Doações'
+                            ? 'Registrar entrada'
+                            : 'Registrar saída',
+
+                        sel('produto_id', 'Produto', opts(ps)) +
+
+                        (n === 'Doações'
+                            ? sel('contato_id', 'Doador', [
+                                ['', 'Anônimo'],
+                                ...opts(await api('/contatos'))
+                            ])
+                            : '') +
+
+                        field('quantidade', 'Quantidade', 'number') +
+
+                        field('data', 'Data', 'date', dataAtual()) +
+
+                        field('observacao', 'Observação'),
+
+                        save(
+                            '/movimentos/' +
+                            (n === 'Doações' ? 'entrada' : 'saida')
+                        )
+                    );
+
+                    if (n === 'Estoque') {
+                        list(
+                            'Saldo de estoque',
+                            ps,
+                            ['nome', 'unidade', 'saldo', 'minimo', 'alerta']
+                        );
+                    } else {
+                        const draw = async x => {
+                            const entradas = await api(
+                                '/movimentos?tipo=entrada&' + query(x)
+                            );
+
+                            removerListagens();
+
+                            list(
+                                'Histórico de doações',
+                                entradas,
+                                ['produto', 'quantidade',
+                                 'unidade', 'doador', 'data']
+                            );
+                        };
+
+                        form('Filtrar', period(), draw);
+                        await draw({});
+                    }
+                }
+
+                // Painel inicial e relatórios.
+                if (n === 'Menu' || n === 'Relatórios') {
+                    const draw = async x => {
+                        const r = await api('/relatorios?' + query(x));
+
+                        removerListagens();
+
+                        list(
+                            'Indicadores',
+                            [r],
+                            ['resgates', 'adocoes',
+                             'acolhidos', 'disponiveis']
+                        );
+
+                        list(
+                            'Entradas',
+                            r.entradas,
+                            ['nome', 'unidade', 'total']
+                        );
+
+                        if (n === 'Menu') {
+                            const produtos = await api('/produtos');
+
+                            list(
+                                'Estoque baixo',
+                                produtos.filter(x => x.alerta),
+                                ['nome', 'saldo', 'unidade']
+                            );
+                        }
+                    };
+
+                    if (n === 'Relatórios') {
+                        form('Período', period(), draw);
+                    }
+
+                    await draw({});
+                }
+
+                // Gerenciamento de usuários.
+                if (n === 'Usuários') {
+                    form(
+                        'Novo usuário',
+
+                        field('nome', 'Nome') +
+                        field('email', 'E-mail', 'email') +
+                        field('senha', 'Senha', 'password') +
+
+                        sel('perfil', 'Perfil', [
+                            ['voluntario', 'Voluntário'],
+                            ['coordenador', 'Coordenador']
+                        ]),
+
+                        save('/usuarios')
+                    );
+
+                    list(
+                        'Usuários cadastrados',
+                        await api('/usuarios'),
+                        ['nome', 'email', 'perfil']
+                    );
+                }
+
+            } catch (erro) {
+                mensagem(erro.message, 'erro');
+            }
+        }
+
+        login();
+    </script>
+
+</body>
+</html>

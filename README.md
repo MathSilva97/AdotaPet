@@ -116,3 +116,11 @@ Curso: Análise e Desenvolvimento de Sistemas.
 Projeto: AdotaPet.
 
 Organização: Associação Patas do Amanhã (fictícia).
+
+## Relatório final e continuidade
+
+Autor: Matheus Eduardo da Silva — UNIMAR.
+
+Repositório: https://github.com/MathSilva97/AdotaPet
+
+O relatório consolidado está em `docs/AdotaPet_Documento_de_Visao.pdf`. A versão revisada foi submetida a 12 verificações manuais locais em 03/12/2026, descritas no apêndice. Validação acadêmica e com ONG real, testes completos e implantação permanecem pendentes.
